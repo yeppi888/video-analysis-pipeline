@@ -1,0 +1,795 @@
+{
+  "video": {
+    "filename": "KakaoTalk_20260610_104641177.mp4",
+    "duration_sec": 66.58,
+    "resolution": "1280x720",
+    "fps": 24.0
+  },
+  "pipeline": {
+    "processed_at": "2026-06-10T12:33:47",
+    "whisper_model": "whisper-1",
+    "gpt_model": "gpt-4o"
+  },
+  "subtitles": {
+    "original_srt": "original.srt",
+    "corrected_srt": "corrected.srt",
+    "segment_count": 11
+  },
+  "scenes": [
+    {
+      "index": 1,
+      "start": "00:00:00.000",
+      "end": "00:00:07.792",
+      "start_sec": 0.0,
+      "end_sec": 7.792,
+      "keyframe": "frames/scene_001.jpg",
+      "subtitle_indexes": [
+        1
+      ],
+      "subtitle_text": "...자꾸 바닥에 뭐만 떨고 물고 가려고 해야 한다고 인마",
+      "analysis": {
+        "summary": "화자가 다른 사람에게 무언가를 가져가려고 한다고 말하는 장면.",
+        "visual_description": "젊은 남성이 회색 옷을 입고 무언가에 집중하고 있는 모습.",
+        "objects": [
+          "남성",
+          "회색 옷"
+        ],
+        "mood": "진지하고 경고하는 분위기",
+        "keywords": [
+          "경고",
+          "대화",
+          "집중",
+          "남성"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "start": "00:00:07.792",
+      "end": "00:00:09.583",
+      "start_sec": 7.792,
+      "end_sec": 9.583,
+      "keyframe": "frames/scene_002.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "노란색 사물이 바닥에 놓여 있는 장면이다.",
+        "visual_description": "거친 바닥에 작은 카드와 노란색 사물이 놓여있다.",
+        "objects": [
+          "작은 카드",
+          "노란색 사물"
+        ],
+        "mood": "고요하고 집중된 분위기",
+        "keywords": [
+          "바닥",
+          "카드",
+          "노란색",
+          "사물",
+          "고요함"
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "start": "00:00:09.583",
+      "end": "00:00:11.333",
+      "start_sec": 9.583,
+      "end_sec": 11.333,
+      "keyframe": "frames/scene_003.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "조용히 집중하고 있는 인물의 모습.",
+        "visual_description": "검은 머리의 남성이 어두운 후드티를 입고 화면을 응시하고 있다.",
+        "objects": [
+          "남성",
+          "후드티"
+        ],
+        "mood": "진지하고 집중된 분위기",
+        "keywords": [
+          "남성",
+          "집중",
+          "후드티",
+          "진지함",
+          "묵직함"
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "start": "00:00:11.333",
+      "end": "00:00:12.375",
+      "start_sec": 11.333,
+      "end_sec": 12.375,
+      "keyframe": "frames/scene_004.jpg",
+      "subtitle_indexes": [
+        2
+      ],
+      "subtitle_text": "편지 말이야, 직접 손으로 쓴 거",
+      "analysis": {
+        "summary": "편지를 손으로 쓴 것에 대해 이야기하고 있다.",
+        "visual_description": "카펫 위에 손이 편지와 쪽지를 만지는 모습이 보인다.",
+        "objects": [
+          "손",
+          "편지",
+          "카펫",
+          "쪽지"
+        ],
+        "mood": "차분하고 진지함",
+        "keywords": [
+          "편지",
+          "손글씨",
+          "쪽지",
+          "손",
+          "카펫"
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "start": "00:00:12.375",
+      "end": "00:00:13.750",
+      "start_sec": 12.375,
+      "end_sec": 13.75,
+      "keyframe": "frames/scene_005.jpg",
+      "subtitle_indexes": [
+        2
+      ],
+      "subtitle_text": "편지 말이야, 직접 손으로 쓴 거",
+      "analysis": {
+        "summary": "한 사람이 직접 손으로 쓴 편지에 대해 언급하고 있다.",
+        "visual_description": "짙은 색 정장을 입은 남성이 화면 오른쪽을 바라보고 있다.",
+        "objects": [
+          "남성",
+          "정장"
+        ],
+        "mood": "진지한 분위기",
+        "keywords": [
+          "편지",
+          "손글씨",
+          "정장",
+          "대화",
+          "진지함"
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "start": "00:00:13.750",
+      "end": "00:00:16.000",
+      "start_sec": 13.75,
+      "end_sec": 16.0,
+      "keyframe": "frames/scene_006.jpg",
+      "subtitle_indexes": [
+        2
+      ],
+      "subtitle_text": "편지 말이야, 직접 손으로 쓴 거",
+      "analysis": {
+        "summary": "남자가 편지에 대해 언급하며 중요한 정보를 전달한다.",
+        "visual_description": "정장을 입은 남자가 화면 중앙에 나타나고, 진지한 표정으로 서 있는 모습이다.",
+        "objects": [
+          "남자",
+          "정장"
+        ],
+        "mood": "진지하고 사려 깊은 분위기",
+        "keywords": [
+          "편지",
+          "손글씨",
+          "정장",
+          "남자",
+          "진지함"
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "start": "00:00:16.000",
+      "end": "00:00:19.208",
+      "start_sec": 16.0,
+      "end_sec": 19.208,
+      "keyframe": "frames/scene_007.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "남자가 진지한 표정으로 상대방을 바라보고 있다.",
+        "visual_description": "정장을 입은 남자가 블라인드가 쳐진 창문 앞에 서 있다.",
+        "objects": [
+          "남자",
+          "정장",
+          "블라인드"
+        ],
+        "mood": "긴장감 있는 분위기",
+        "keywords": [
+          "남자",
+          "진지",
+          "정장",
+          "블라인드",
+          "긴장"
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "start": "00:00:19.208",
+      "end": "00:00:20.208",
+      "start_sec": 19.208,
+      "end_sec": 20.208,
+      "keyframe": "frames/scene_008.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "여자가 전화를 들고 무언가를 듣고 있는 장면.",
+        "visual_description": "여자가 실외에서 스마트폰을 귀에 대고 있는 모습, 흰색 옷을 입고 있음.",
+        "objects": [
+          "여자",
+          "스마트폰"
+        ],
+        "mood": "진지하고 집중된 분위기",
+        "keywords": [
+          "전화",
+          "여자",
+          "집중",
+          "흰색 옷",
+          "실외"
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "start": "00:00:20.208",
+      "end": "00:00:24.542",
+      "start_sec": 20.208,
+      "end_sec": 24.542,
+      "keyframe": "frames/scene_009.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "여자가 핸드폰을 보며 걱정스럽거나 고민하는 표정을 짓고 있다.",
+        "visual_description": "배경에는 건물들이 있고, 여자가 후드티를 입고 핑크색 케이스의 핸드폰을 보고 있다.",
+        "objects": [
+          "여자",
+          "핸드폰",
+          "건물"
+        ],
+        "mood": "걱정스러운 분위기",
+        "keywords": [
+          "핸드폰",
+          "걱정",
+          "여자",
+          "건물",
+          "길거리"
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "start": "00:00:24.542",
+      "end": "00:00:27.667",
+      "start_sec": 24.542,
+      "end_sec": 27.667,
+      "keyframe": "frames/scene_010.jpg",
+      "subtitle_indexes": [
+        3
+      ],
+      "subtitle_text": "내가 이 처자에 대해서 일절 아는 게 없는데",
+      "analysis": {
+        "summary": "화자가 어떤 인물에 대해 잘 모른다고 말한다.",
+        "visual_description": "빨간색으로 가득 찬 화면.",
+        "objects": [],
+        "mood": "모호하고 약간 불안한 분위기",
+        "keywords": [
+          "몰라",
+          "빨간색",
+          "모호함",
+          "알 수 없음"
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "start": "00:00:27.667",
+      "end": "00:00:32.750",
+      "start_sec": 27.667,
+      "end_sec": 32.75,
+      "keyframe": "frames/scene_011.jpg",
+      "subtitle_indexes": [
+        3,
+        4,
+        5
+      ],
+      "subtitle_text": "내가 이 처자에 대해서 일절 아는 게 없는데\n하...\n검색",
+      "analysis": {
+        "summary": "화자가 상대에 대해 잘 모른다고 말하며 검색을 암시한다.",
+        "visual_description": "회색 후드를 입은 젊은 여성이 약간 걱정스러운 표정으로 서 있다. 배경은 흐릿한 건물이다.",
+        "objects": [
+          "여성",
+          "후드",
+          "건물"
+        ],
+        "mood": "고민하는 분위기",
+        "keywords": [
+          "여성",
+          "걱정",
+          "검색",
+          "모름",
+          "고민"
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "start": "00:00:32.750",
+      "end": "00:00:34.708",
+      "start_sec": 32.75,
+      "end_sec": 34.708,
+      "keyframe": "frames/scene_012.jpg",
+      "subtitle_indexes": [
+        5
+      ],
+      "subtitle_text": "검색",
+      "analysis": {
+        "summary": "한 인물이 카메라를 응시하며 검색에 대한 단어가 나타남.",
+        "visual_description": "검은 정장을 입은 남성이 정면을 응시하고 있으며, 배경에는 사람들이 흐릿하게 보인다.",
+        "objects": [
+          "남성",
+          "정장",
+          "사람들"
+        ],
+        "mood": "진지하고 집중된 분위기",
+        "keywords": [
+          "검색",
+          "정장",
+          "응시",
+          "남성",
+          "사람들"
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "start": "00:00:34.708",
+      "end": "00:00:38.500",
+      "start_sec": 34.708,
+      "end_sec": 38.5,
+      "keyframe": "frames/scene_013.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "두 남성이 옆을 바라보며 대화하는 장면이다.",
+        "visual_description": "정장을 입고 꽃 코사지를 단 두 남성이 서로 대화를 나누고 있다. 배경에는 여러 사람들이 보이며 야외 행사 장소로 보인다.",
+        "objects": [
+          "정장 입은 남성들",
+          "꽃 코사지"
+        ],
+        "mood": "진지한 분위기",
+        "keywords": [
+          "정장",
+          "대화",
+          "행사",
+          "코사쥬",
+          "야외"
+        ]
+      }
+    },
+    {
+      "index": 14,
+      "start": "00:00:38.500",
+      "end": "00:00:40.375",
+      "start_sec": 38.5,
+      "end_sec": 40.375,
+      "keyframe": "frames/scene_014.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "남성이 밝은 미소를 짓고 있는 장면이다.",
+        "visual_description": "정장을 입은 남성이 자연광 아래서 미소를 짓고 있으며, 주변에 다른 인물들이 보인다.",
+        "objects": [
+          "정장을 입은 남성",
+          "다른 인물들"
+        ],
+        "mood": "따뜻하고 밝은 분위기",
+        "keywords": [
+          "미소",
+          "정장",
+          "밝은 분위기",
+          "인물",
+          "자연광"
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "start": "00:00:40.375",
+      "end": "00:00:42.833",
+      "start_sec": 40.375,
+      "end_sec": 42.833,
+      "keyframe": "frames/scene_015.jpg",
+      "subtitle_indexes": [
+        6
+      ],
+      "subtitle_text": "아니 작품을 다 쓰긴 했는데",
+      "analysis": {
+        "summary": "두 남자가 대화를 나누고 있다.",
+        "visual_description": "두 남자가 정장을 입고 야외에서 서로를 바라보며 대화하고 있다. 주변에는 양복을 입은 여러 사람들이 보이고, 먼 배경으로 도심 건물들이 보인다.",
+        "objects": [
+          "정장 입은 남자들",
+          "도심 건물",
+          "사람들"
+        ],
+        "mood": "진지한 분위기",
+        "keywords": [
+          "대화",
+          "정장",
+          "야외",
+          "도시",
+          "이벤트"
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "start": "00:00:42.833",
+      "end": "00:00:43.458",
+      "start_sec": 42.833,
+      "end_sec": 43.458,
+      "keyframe": "frames/scene_016.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "한 남성이 차 안에 앉아 있는 장면.",
+        "visual_description": "양복을 입은 남성이 자동차 뒷좌석에 앉아 앞으로 응시하고 있다.",
+        "objects": [
+          "차",
+          "남성",
+          "양복",
+          "안경"
+        ],
+        "mood": "진지한 분위기",
+        "keywords": [
+          "차량",
+          "남성",
+          "양복",
+          "안경",
+          "진지"
+        ]
+      }
+    },
+    {
+      "index": 17,
+      "start": "00:00:43.458",
+      "end": "00:00:48.083",
+      "start_sec": 43.458,
+      "end_sec": 48.083,
+      "keyframe": "frames/scene_017.jpg",
+      "subtitle_indexes": [
+        7,
+        8
+      ],
+      "subtitle_text": "검색\n너 같은 경문장구",
+      "analysis": {
+        "summary": "두 남자가 차 안에서 대화를 나누고 있다.",
+        "visual_description": "차 안에서 두 남자가 앉아 있으며, 한 남자는 말을 하고 다른 남자는 듣고 있다.",
+        "objects": [
+          "차",
+          "남자 2명",
+          "안경"
+        ],
+        "mood": "진지함",
+        "keywords": [
+          "차량",
+          "대화",
+          "남성",
+          "진지",
+          "안경"
+        ]
+      }
+    },
+    {
+      "index": 18,
+      "start": "00:00:48.083",
+      "end": "00:00:49.208",
+      "start_sec": 48.083,
+      "end_sec": 49.208,
+      "keyframe": "frames/scene_018.jpg",
+      "subtitle_indexes": [
+        8
+      ],
+      "subtitle_text": "너 같은 경문장구",
+      "analysis": {
+        "summary": "한 중년 남성이 자동차 안에서 대화를 하고 있다.",
+        "visual_description": "차 안에서 정장을 입은 중년 남성이 안전벨트를 메고 앉아 있다.",
+        "objects": [
+          "중년 남성",
+          "안경",
+          "정장",
+          "자동차"
+        ],
+        "mood": "진지한 분위기",
+        "keywords": [
+          "자동차",
+          "대화",
+          "중년 남성",
+          "안전벨트",
+          "정장"
+        ]
+      }
+    },
+    {
+      "index": 19,
+      "start": "00:00:49.208",
+      "end": "00:00:52.083",
+      "start_sec": 49.208,
+      "end_sec": 52.083,
+      "keyframe": "frames/scene_019.jpg",
+      "subtitle_indexes": [
+        8,
+        9
+      ],
+      "subtitle_text": "너 같은 경문장구\n헤헷",
+      "analysis": {
+        "summary": "차 안에서 두 남성이 대화를 나누고 있다.",
+        "visual_description": "차에 타고 있는 두 남성이 보인다. 그들은 각각 정장을 입고 있다.",
+        "objects": [
+          "남성 2명",
+          "자동차"
+        ],
+        "mood": "진지하면서도 약간의 여유로움",
+        "keywords": [
+          "차 안",
+          "대화",
+          "정장",
+          "남성",
+          "여유"
+        ]
+      }
+    },
+    {
+      "index": 20,
+      "start": "00:00:52.083",
+      "end": "00:00:53.875",
+      "start_sec": 52.083,
+      "end_sec": 53.875,
+      "keyframe": "frames/scene_020.jpg",
+      "subtitle_indexes": [
+        9
+      ],
+      "subtitle_text": "헤헷",
+      "analysis": {
+        "summary": "누군가가 남아서 고집을 부리는 상황을 언급하는 대화.",
+        "visual_description": "도로 옆에 있는 녹색 지붕의 작은 건물과 주변으로 나무와 풀이 보임.",
+        "objects": [
+          "작은 건물",
+          "푸른 지붕",
+          "나무",
+          "도로"
+        ],
+        "mood": "잔잔함",
+        "keywords": [
+          "도로",
+          "녹색 지붕",
+          "작은 건물",
+          "자연 환경",
+          "고집"
+        ]
+      }
+    },
+    {
+      "index": 21,
+      "start": "00:00:53.875",
+      "end": "00:00:55.167",
+      "start_sec": 53.875,
+      "end_sec": 55.167,
+      "keyframe": "frames/scene_021.jpg",
+      "subtitle_indexes": [
+        10
+      ],
+      "subtitle_text": "폴더",
+      "analysis": {
+        "summary": "남자가 차량 안에서 창밖을 응시하며 대화를 듣고 있다.",
+        "visual_description": "차량 뒷좌석에 앉은 정장을 입은 남자가 창밖을 바라보고 있다.",
+        "objects": [
+          "남자",
+          "차량 내부"
+        ],
+        "mood": "진지하고 생각에 잠긴 분위기",
+        "keywords": [
+          "차량",
+          "남자",
+          "정장",
+          "창밖",
+          "진지함"
+        ]
+      }
+    },
+    {
+      "index": 22,
+      "start": "00:00:55.167",
+      "end": "00:00:56.208",
+      "start_sec": 55.167,
+      "end_sec": 56.208,
+      "keyframe": "frames/scene_022.jpg",
+      "subtitle_indexes": [
+        10
+      ],
+      "subtitle_text": "폴더",
+      "analysis": {
+        "summary": "차 안에서 창문 밖의 풍경을 바라보는 장면.",
+        "visual_description": "차 창문을 통해 겨울철 나무와 상가 간판이 보이며, 자막이 화면 하단에 나타남.",
+        "objects": [
+          "나무",
+          "상가 간판",
+          "차 창문"
+        ],
+        "mood": "일상적이고 차분한 분위기",
+        "keywords": [
+          "차 창문",
+          "겨울 풍경",
+          "상가 간판",
+          "일상 생활"
+        ]
+      }
+    },
+    {
+      "index": 23,
+      "start": "00:00:56.208",
+      "end": "00:01:00.083",
+      "start_sec": 56.208,
+      "end_sec": 60.083,
+      "keyframe": "frames/scene_023.jpg",
+      "subtitle_indexes": [
+        10,
+        11
+      ],
+      "subtitle_text": "폴더\n만석",
+      "analysis": {
+        "summary": "한 인물이 차량 안에서 창밖을 응시하고 있다.",
+        "visual_description": "남성이 정장을 입고 차량 내부에 앉아 창문 밖을 바라보고 있다.",
+        "objects": [
+          "남성",
+          "차량",
+          "정장"
+        ],
+        "mood": "진지한 분위기",
+        "keywords": [
+          "차량",
+          "남성",
+          "정장",
+          "진지함",
+          "창밖"
+        ]
+      }
+    },
+    {
+      "index": 24,
+      "start": "00:01:00.083",
+      "end": "00:01:01.958",
+      "start_sec": 60.083,
+      "end_sec": 61.958,
+      "keyframe": "frames/scene_024.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "여성이 어딘가를 바라보며 집중하고 있는 장면.",
+        "visual_description": "여성은 흰색과 핑크색이 섞인 옷을 입고 있으며, 배경은 흐릿한 풍경이다.",
+        "objects": [
+          "여성",
+          "자연 배경"
+        ],
+        "mood": "진지하고 사색적인 분위기",
+        "keywords": [
+          "여성",
+          "진지함",
+          "풍경",
+          "집중",
+          "사색"
+        ]
+      }
+    },
+    {
+      "index": 25,
+      "start": "00:01:01.958",
+      "end": "00:01:03.250",
+      "start_sec": 61.958,
+      "end_sec": 63.25,
+      "keyframe": "frames/scene_025.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "나이 든 남성이 젊은 남성과 대화를 나누며 질문하는 장면.",
+        "visual_description": "양복을 입은 두 남성이 밖에서 대화하고 있으며, 그들 뒤로 경찰차가 주차되어 있고, 건물이 보인다.",
+        "objects": [
+          "양복 입은 남성들",
+          "경찰차",
+          "건물"
+        ],
+        "mood": "긴장감 있는 분위기",
+        "keywords": [
+          "남성 대화",
+          "경찰차",
+          "긴장",
+          "외부 장소"
+        ]
+      }
+    },
+    {
+      "index": 26,
+      "start": "00:01:03.250",
+      "end": "00:01:04.375",
+      "start_sec": 63.25,
+      "end_sec": 64.375,
+      "keyframe": "frames/scene_026.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "한 인물이 다른 사람과 대화하고 있다.",
+        "visual_description": "정장을 입은 젊은 남성이 누군가와 대화 중이다. 배경은 나무와 같은 자연 환경이다.",
+        "objects": [
+          "젊은 남성",
+          "다른 인물",
+          "나무"
+        ],
+        "mood": "진지한 분위기",
+        "keywords": [
+          "대화",
+          "정장",
+          "젊은 남성",
+          "자연 배경",
+          "진지함"
+        ]
+      }
+    },
+    {
+      "index": 27,
+      "start": "00:01:04.375",
+      "end": "00:01:05.417",
+      "start_sec": 64.375,
+      "end_sec": 65.417,
+      "keyframe": "frames/scene_027.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "정장 차림의 남성이 상대방에게 질문을 던진다.",
+        "visual_description": "정장을 입고 안경을 쓴 남성이 대화를 나누는 장면이다. 뒤쪽 배경에 경찰차가 보인다.",
+        "objects": [
+          "정장 남성",
+          "경찰차"
+        ],
+        "mood": "혼란스러운 분위기",
+        "keywords": [
+          "정장",
+          "질문",
+          "경찰차",
+          "안경",
+          "대화"
+        ]
+      }
+    },
+    {
+      "index": 28,
+      "start": "00:01:05.417",
+      "end": "00:01:06.583",
+      "start_sec": 65.417,
+      "end_sec": 66.583,
+      "keyframe": "frames/scene_028.jpg",
+      "subtitle_indexes": [],
+      "subtitle_text": "",
+      "analysis": {
+        "summary": "여성이 당황하거나 억울한 표정으로 무언가를 설명하려 한다.",
+        "visual_description": "여성이 밝은 옷을 입고 있으며, 배경은 흐릿하게 보인다.",
+        "objects": [
+          "여성",
+          "밝은 옷",
+          "흐릿한 배경"
+        ],
+        "mood": "혼란스러움",
+        "keywords": [
+          "여성",
+          "감정",
+          "설명",
+          "혼란",
+          "억울함"
+        ]
+      }
+    }
+  ]
+}

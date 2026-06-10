@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영상 자동 분석 파이프라인</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #ffffff; --text: #1f2937; --muted: #6b7280;
+    --primary: #2563eb; --ok: #16a34a; --fail: #dc2626; --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); }
+  .container { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); margin-top: 0; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin-top: 20px; }
+  .card h2 { font-size: 1.05rem; margin-top: 0; }
+
+  .dropzone { border: 2px dashed var(--border); border-radius: 10px; padding: 32px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--primary); background: #eff6ff; }
+  .dropzone p { margin: 6px 0; color: var(--muted); }
+  .dropzone .filename { color: var(--text); font-weight: 600; }
+  input[type=file] { display: none; }
+
+  button.primary { margin-top: 16px; width: 100%; padding: 12px; font-size: 1rem; border: none; border-radius: 8px; background: var(--primary); color: #fff; cursor: pointer; }
+  button.primary:disabled { background: #93c5fd; cursor: not-allowed; }
+
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--border); }
+  .steps li:last-child { border-bottom: none; }
+  .badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; flex-shrink: 0; background: var(--border); color: var(--muted); }
+  .state { margin-left: auto; font-size: .85rem; color: var(--muted); }
+
+  li.running .badge { background: var(--primary); color: #fff; }
+  li.running .state { color: var(--primary); font-weight: 600; }
+  li.done .badge { background: var(--ok); color: #fff; }
+  li.done .state { color: var(--ok); }
+  li.failed .badge { background: var(--fail); color: #fff; }
+  li.failed .state { color: var(--fail); font-weight: 600; }
+  li.not_implemented { opacity: .45; }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #bfdbfe; border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box { background: #fef2f2; border: 1px solid #fecaca; color: var(--fail); border-radius: 8px; padding: 12px 16px; margin-top: 16px; white-space: pre-wrap; word-break: break-all; }
+  .downloads a { display: flex; align-items: center; gap: 8px; padding: 12px 16px; margin-top: 10px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--primary); font-weight: 600; }
+  .downloads a:hover { background: #eff6ff; }
+  .hidden { display: none; }
+  .notice { font-size: .85rem; color: var(--muted); margin-top: 12px; }
+
+  table.scenes { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .9rem; }
+  table.scenes th, table.scenes td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  table.scenes img { width: 120px; border-radius: 6px; display: block; }
+  table.scenes .time { white-space: nowrap; color: var(--muted); font-size: .8rem; }
+  .keywords span { display: inline-block; background: #eff6ff; color: var(--primary); border-radius: 999px; padding: 2px 10px; margin: 2px 4px 0 0; font-size: .78rem; }
+
+  video#player { width: 100%; border-radius: 8px; background: #000; }
+  .editlist { list-style: none; padding: 0; margin: 12px 0 0; }
+  .editlist li { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-top: 8px; cursor: pointer; transition: background .15s; }
+  .editlist li:hover { background: #f8fafc; }
+  .editlist li.removed { opacity: .4; background: #fafafa; }
+  .editlist li.removed .scene-title { text-decoration: line-through; }
+  .editlist img { width: 96px; border-radius: 6px; flex-shrink: 0; }
+  .editlist input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; cursor: pointer; }
+  .editlist .scene-info { min-width: 0; }
+  .editlist .scene-title { font-weight: 600; }
+  .editlist .scene-sub { color: var(--muted); font-size: .82rem; margin-top: 2px; }
+  .edit-summary { margin-top: 12px; font-size: .9rem; color: var(--muted); }
+  .edit-summary b { color: var(--text); }
+
+  /* 전체 진행률 바 */
+  .overall-bar { height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; margin: 4px 0 4px; }
+  .overall-fill { height: 100%; background: var(--primary); border-radius: 999px; width: 0%; transition: width .5s; }
+  .overall-label { font-size: .85rem; color: var(--muted); text-align: right; margin-bottom: 8px; }
+
+  /* 단계별 미니 진행률 바 */
+  .step-main { flex: 1; min-width: 0; }
+  .mini-bar { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .mini-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width .4s; }
+  .mini-fill.indeterminate { width: 40% !important; animation: slide 1.2s ease-in-out infinite; }
+  @keyframes slide { 0% { margin-left: -40%; } 100% { margin-left: 100%; } }
+  .mini-count { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+  /* 사전 컷 편집 (구간 선택) */
+  video#trimPlayer { width: 100%; border-radius: 8px; background: #000; }
+  .range-builder { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .range-builder button { padding: 8px 12px; border: 1px solid var(--border); background: #fff; border-radius: 8px; cursor: pointer; font-size: .85rem; }
+  .range-builder button:hover { border-color: var(--primary); color: var(--primary); }
+  .range-builder .mark { font-weight: 700; min-width: 56px; text-align: center; }
+  .rangelist { list-style: none; padding: 0; margin: 10px 0 0; }
+  .rangelist li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; font-size: .9rem; }
+  .rangelist .del { margin-left: auto; border: none; background: none; color: var(--fail); cursor: pointer; font-size: 1rem; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .primary { flex: 1; }
+  button.secondary { margin-top: 16px; flex: 1; padding: 12px; font-size: 1rem; border: 1px solid var(--primary); border-radius: 8px; background: #fff; color: var(--primary); cursor: pointer; }
+  button.secondary:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* 자막 교정 전/후 diff */
+  table.diff { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: .88rem; }
+  table.diff th, table.diff td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  table.diff td.time { white-space: nowrap; color: var(--muted); font-size: .78rem; }
+  table.diff tr.changed { background: #fefce8; }
+  table.diff del { background: #fee2e2; color: var(--fail); text-decoration: line-through; border-radius: 3px; padding: 0 2px; }
+  table.diff ins { background: #dcfce7; color: var(--ok); text-decoration: none; border-radius: 3px; padding: 0 2px; }
+
+  /* 접을 수 있는 카드 헤더 */
+  .toggle-head { cursor: pointer; user-select: none; }
+  .toggle-head:hover { color: var(--primary); }
+  .toggle-head .arrow { display: inline-block; width: 1.1em; color: var(--muted); font-size: .85em; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎬 영상 자동 분석 파이프라인</h1>
+  <p class="subtitle">영상 1개를 업로드하면 자막 생성·교정과 장면별 분석을 자동으로 수행합니다.</p>
+
+  <div class="card">
+    <h2>영상 업로드</h2>
+    <label class="dropzone" id="dropzone" for="fileInput">
+      <p>📁 클릭하거나 영상 파일을 끌어다 놓으세요</p>
+      <p class="filename" id="fileLabel">선택된 파일 없음</p>
+      <p style="font-size:.8rem">mp4 · mov · mkv · avi · webm · wmv · m4v</p>
+    </label>
+    <input type="file" id="fileInput" accept=".mp4,.mov,.mkv,.avi,.webm,.wmv,.m4v,video/*">
+    <div style="margin-top:14px; display:flex; align-items:center; gap:10px">
+      <label for="langSelect" style="font-size:.9rem">분석 결과 언어 (GPT 프롬프트):</label>
+      <select id="langSelect" style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; font-size:.9rem; background:#fff">
+        <option value="ko" selected>한국어</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <button class="primary" id="uploadBtn" disabled>분석 시작</button>
+  </div>
+
+  <div class="card hidden" id="trimCard">
+    <h2>✂️ 구간 컷 편집</h2>
+    <video id="trimPlayer" controls preload="metadata"></video>
+    <p class="notice">플레이어를 원하는 위치로 이동해 시작/끝을 지정하고 구간을 추가하세요. 분석 범위를 정하거나, 언제든 선택 구간만 MP4로 내보낼 수 있습니다.</p>
+    <div class="range-builder">
+      <button id="setStartBtn">⏱ 현재 위치 → 시작</button><span class="mark" id="markStart">--</span>
+      <button id="setEndBtn">⏱ 현재 위치 → 끝</button><span class="mark" id="markEnd">--</span>
+      <button id="addRangeBtn">＋ 구간 추가</button>
+    </div>
+    <ul class="rangelist" id="rangeList"></ul>
+    <div class="edit-summary" id="trimSummary"></div>
+    <div class="btn-row" id="analysisBtns">
+      <button class="secondary" id="startFullBtn">전체 영상 분석</button>
+      <button class="primary" id="startTrimBtn" disabled>선택 구간만 분석</button>
+    </div>
+    <button class="secondary" id="trimExportBtn" disabled style="width:100%">✂ 선택 구간만 MP4로 내보내기</button>
+    <div class="downloads" id="trimDownload"></div>
+    <div class="error-box hidden" id="trimErrorBox"></div>
+  </div>
+
+  <div class="card hidden" id="progressCard">
+    <h2 class="toggle-head" id="progressToggle"><span class="arrow" id="progressArrow">▼</span> 진행 상황</h2>
+    <div id="progressBody">
+      <div class="overall-bar"><div class="overall-fill" id="overallFill"></div></div>
+      <div class="overall-label" id="overallLabel"></div>
+      <ul class="steps" id="stepList"></ul>
+      <div class="error-box hidden" id="errorBox"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="editCard">
+    <h2>🎞 장면 단위 컷 편집</h2>
+    <video id="player" controls preload="metadata"></video>
+    <p class="notice">남길 장면만 체크하세요. 장면을 클릭하면 해당 구간부터 재생됩니다.</p>
+    <ul class="editlist" id="editList"></ul>
+    <div class="edit-summary" id="editSummary"></div>
+    <button class="primary" id="exportBtn">선택한 장면만 남기고 내보내기</button>
+    <div class="error-box hidden" id="editErrorBox"></div>
+    <div class="downloads" id="editDownload"></div>
+  </div>
+
+  <div class="card hidden" id="diffCard">
+    <h2>📝 자막 교정 전/후 비교</h2>
+    <div class="edit-summary" id="diffSummary"></div>
+    <p class="notice"><label><input type="checkbox" id="diffOnlyChanged"> 교정된 자막만 보기</label></p>
+    <table class="diff">
+      <thead><tr><th>#</th><th>시간</th><th>교정 전</th><th>교정 후</th></tr></thead>
+      <tbody id="diffRows"></tbody>
+    </table>
+  </div>
+
+  <div class="card hidden" id="sceneCard">
+    <h2>장면별 분석 미리보기</h2>
+    <table class="scenes">
+      <thead><tr><th>키프레임</th><th>장면</th><th>분석</th></tr></thead>
+      <tbody id="sceneRows"></tbody>
+    </table>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <h2>📥 결과 다운로드</h2>
+    <div class="downloads" id="downloadList"></div>
+  </div>
+</div>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const fileLabel = document.getElementById('fileLabel');
+const dropzone = document.getElementById('dropzone');
+const uploadBtn = document.getElementById('uploadBtn');
+const progressCard = document.getElementById('progressCard');
+const stepList = document.getElementById('stepList');
+const errorBox = document.getElementById('errorBox');
+const resultCard = document.getElementById('resultCard');
+const downloadList = document.getElementById('downloadList');
+const sceneCard = document.getElementById('sceneCard');
+const sceneRows = document.getElementById('sceneRows');
+const editCard = document.getElementById('editCard');
+const player = document.getElementById('player');
+const editList = document.getElementById('editList');
+const editSummary = document.getElementById('editSummary');
+const exportBtn = document.getElementById('exportBtn');
+const editErrorBox = document.getElementById('editErrorBox');
+const editDownload = document.getElementById('editDownload');
+
+let editScenes = [];   // {index, start_sec, end_sec, keyframe, summary, keep}
+let editJobId = null;
+let editPollTimer = null;
+
+const trimCard = document.getElementById('trimCard');
+const trimPlayer = document.getElementById('trimPlayer');
+const markStart = document.getElementById('markStart');
+const markEnd = document.getElementById('markEnd');
+const rangeList = document.getElementById('rangeList');
+const trimSummary = document.getElementById('trimSummary');
+const startFullBtn = document.getElementById('startFullBtn');
+const startTrimBtn = document.getElementById('startTrimBtn');
+const trimErrorBox = document.getElementById('trimErrorBox');
+const analysisBtns = document.getElementById('analysisBtns');
+const trimExportBtn = document.getElementById('trimExportBtn');
+const trimDownload = document.getElementById('trimDownload');
+const progressBody = document.getElementById('progressBody');
+const progressArrow = document.getElementById('progressArrow');
+const overallFill = document.getElementById('overallFill');
+const overallLabel = document.getElementById('overallLabel');
+const diffCard = document.getElementById('diffCard');
+const diffSummary = document.getElementById('diffSummary');
+const diffRows = document.getElementById('diffRows');
+const diffOnlyChanged = document.getElementById('diffOnlyChanged');
+
+let currentJobId = null;
+let trimRanges = [];   // {start, end}
+let pendingStart = null, pendingEnd = null;
+let diffData = [];     // {idx, time, before, after, changed, beforeHtml, afterHtml}
+let trimReloaded = false;   // 사전 컷 후 플레이어를 트리밍된 영상으로 1회 갱신
+let trimExportTimer = null;
+
+// ===== 진행 상황 카드 접기/펼치기 =====
+function setProgressCollapsed(collapsed) {
+  progressBody.classList.toggle('hidden', collapsed);
+  progressArrow.textContent = collapsed ? '▶' : '▼';
+}
+document.getElementById('progressToggle').addEventListener('click', () =>
+  setProgressCollapsed(!progressBody.classList.contains('hidden')));
+
+let selectedFile = null;
+let pollTimer = null;
+
+const STATE_LABEL = {
+  pending: '대기',
+  running: '진행 중',
+  done: '완료',
+  failed: '실패',
+  not_implemented: '개발 예정',
+};
+
+function setFile(file) {
+  selectedFile = file;
+  fileLabel.textContent = file ? `${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)` : '선택된 파일 없음';
+  uploadBtn.disabled = !file;
+}
+
+fileInput.addEventListener('change', () => setFile(fileInput.files[0] || null));
+['dragover', 'dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => {
+  e.preventDefault();
+  dropzone.classList.toggle('dragover', ev === 'dragover');
+  if (ev === 'drop' && e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
+}));
+
+uploadBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+  uploadBtn.disabled = true;
+  uploadBtn.textContent = '업로드 중...';
+  errorBox.classList.add('hidden');
+  resultCard.classList.add('hidden');
+  sceneCard.classList.add('hidden');
+  editCard.classList.add('hidden');
+  diffCard.classList.add('hidden');
+  progressCard.classList.add('hidden');
+  trimCard.classList.add('hidden');
+  clearInterval(editPollTimer);
+
+  const form = new FormData();
+  form.append('file', selectedFile);
+  form.append('language', document.getElementById('langSelect').value);
+  try {
+    const res = await fetch('/api/jobs', { method: 'POST', body: form });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || '업로드 실패');
+    currentJobId = data.job_id;
+    showTrimCard();
+    resetButton();
+  } catch (err) {
+    progressCard.classList.remove('hidden');
+    stepList.innerHTML = '';
+    showError(err.message);
+    resetButton();
+  }
+});
+
+// ===== 사전 컷 편집 (분석 구간 선택) =====
+function showTrimCard() {
+  trimRanges = [];
+  pendingStart = null;
+  pendingEnd = null;
+  trimReloaded = false;
+  markStart.textContent = '--';
+  markEnd.textContent = '--';
+  trimErrorBox.classList.add('hidden');
+  trimDownload.innerHTML = '';
+  clearInterval(trimExportTimer);
+  analysisBtns.style.display = 'flex';
+  startFullBtn.disabled = false;
+  startTrimBtn.textContent = '선택 구간만 분석';
+  trimExportBtn.textContent = '✂ 선택 구간만 MP4로 내보내기';
+  trimPlayer.src = `/api/jobs/${currentJobId}/source`;
+  renderRangeList();
+  trimCard.classList.remove('hidden');
+}
+
+document.getElementById('setStartBtn').addEventListener('click', () => {
+  pendingStart = trimPlayer.currentTime;
+  markStart.textContent = fmtSec(pendingStart);
+});
+document.getElementById('setEndBtn').addEventListener('click', () => {
+  pendingEnd = trimPlayer.currentTime;
+  markEnd.textContent = fmtSec(pendingEnd);
+});
+document.getElementById('addRangeBtn').addEventListener('click', () => {
+  trimErrorBox.classList.add('hidden');
+  if (pendingStart === null || pendingEnd === null) {
+    return showTrimError('시작과 끝 위치를 먼저 지정하세요.');
+  }
+  if (pendingEnd - pendingStart < 0.1) {
+    return showTrimError('끝 위치가 시작 위치보다 뒤여야 합니다.');
+  }
+  trimRanges.push({ start: pendingStart, end: pendingEnd });
+  trimRanges.sort((a, b) => a.start - b.start);
+  pendingStart = null; pendingEnd = null;
+  markStart.textContent = '--'; markEnd.textContent = '--';
+  renderRangeList();
+});
+
+function renderRangeList() {
+  rangeList.innerHTML = '';
+  trimRanges.forEach((r, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span>구간 ${i + 1}</span><b>${fmtSec(r.start)} ~ ${fmtSec(r.end)}</b>
+      <button class="del" title="구간 삭제">✕</button>`;
+    li.querySelector('.del').addEventListener('click', () => {
+      trimRanges.splice(i, 1);
+      renderRangeList();
+    });
+    rangeList.appendChild(li);
+  });
+  const total = trimRanges.reduce((acc, r) => acc + (r.end - r.start), 0);
+  trimSummary.innerHTML = trimRanges.length
+    ? `선택 구간 <b>${trimRanges.length}개</b> · 합계 길이 약 <b>${fmtSec(total)}</b>`
+    : '구간을 추가하지 않으면 전체 영상을 분석합니다.';
+  startTrimBtn.disabled = trimRanges.length === 0;
+  trimExportBtn.disabled = trimRanges.length === 0;
+}
+
+function showTrimError(msg) {
+  trimErrorBox.textContent = '오류: ' + msg;
+  trimErrorBox.classList.remove('hidden');
+}
+
+async function startAnalysis(ranges) {
+  startFullBtn.disabled = true;
+  startTrimBtn.disabled = true;
+  trimErrorBox.classList.add('hidden');
+  try {
+    const res = await fetch(`/api/jobs/${currentJobId}/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ranges }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || '분석 시작 실패');
+    trimPlayer.pause();
+    analysisBtns.style.display = 'none';  // 분석은 시작됐지만 컷 편집 카드는 계속 사용 가능
+    setProgressCollapsed(false);
+    progressCard.classList.remove('hidden');
+    poll(currentJobId);
+  } catch (err) {
+    showTrimError(err.message);
+    startFullBtn.disabled = false;
+    startTrimBtn.disabled = trimRanges.length === 0;
+  }
+}
+
+startFullBtn.addEventListener('click', () => startAnalysis(null));
+startTrimBtn.addEventListener('click', () =>
+  startAnalysis(trimRanges.map(r => [r.start, r.end])));
+
+// 선택 구간만 잘라 MP4로 내보내기 (분석과 무관하게 언제든 사용 가능)
+trimExportBtn.addEventListener('click', async () => {
+  const ranges = trimRanges.map(r => [r.start, r.end]);
+  trimExportBtn.disabled = true;
+  trimExportBtn.textContent = '편집 중...';
+  trimErrorBox.classList.add('hidden');
+  trimDownload.innerHTML = '';
+  try {
+    const res = await fetch(`/api/jobs/${currentJobId}/edit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ranges }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || '편집 요청 실패');
+    pollTrimExport();
+  } catch (err) {
+    resetTrimExportBtn();
+    showTrimError(err.message);
+  }
+});
+
+function resetTrimExportBtn() {
+  trimExportBtn.disabled = trimRanges.length === 0;
+  trimExportBtn.textContent = '✂ 선택 구간만 MP4로 내보내기';
+}
+
+function pollTrimExport() {
+  clearInterval(trimExportTimer);
+  const tick = async () => {
+    try {
+      const res = await fetch(`/api/jobs/${currentJobId}/edit`);
+      if (!res.ok) return;
+      const st = await res.json();
+      if (st.status === 'done') {
+        clearInterval(trimExportTimer);
+        resetTrimExportBtn();
+        const a = document.createElement('a');
+        a.href = `/api/jobs/${currentJobId}/files/edited.mp4`;
+        a.textContent = '⬇ ✂ 구간 편집본 다운로드 (MP4)';
+        trimDownload.innerHTML = '';
+        trimDownload.appendChild(a);
+      } else if (st.status === 'failed') {
+        clearInterval(trimExportTimer);
+        resetTrimExportBtn();
+        showTrimError(st.error || '알 수 없는 오류');
+      }
+    } catch (e) { /* 다음 폴링에서 복구 */ }
+  };
+  tick();
+  trimExportTimer = setInterval(tick, 2000);
+}
+
+function resetButton() {
+  uploadBtn.disabled = !selectedFile;
+  uploadBtn.textContent = '분석 시작';
+}
+
+function showError(msg) {
+  errorBox.textContent = '오류: ' + msg;
+  errorBox.classList.remove('hidden');
+}
+
+function renderSteps(st) {
+  const steps = st.steps;
+  stepList.innerHTML = '';
+
+  // 사전 컷 편집 행 (구간 선택을 했을 때만 표시)
+  if (st.trim_state && st.trim_state !== 'none') {
+    const li = document.createElement('li');
+    const state = st.trim_state === 'done' ? 'done' : 'running';
+    li.className = state;
+    const spinner = state === 'running' ? '<span class="spinner"></span>' : '';
+    li.innerHTML = `
+      <span class="badge">✂</span>
+      <div class="step-main"><span>구간 컷 편집</span></div>
+      <span class="state">${spinner}${STATE_LABEL[state]}</span>`;
+    stepList.appendChild(li);
+  }
+
+  for (const s of steps) {
+    const li = document.createElement('li');
+    li.className = s.state;
+    const spinner = s.state === 'running' ? '<span class="spinner"></span>' : '';
+
+    let bar = '';
+    if (s.state === 'running') {
+      if (s.progress && s.progress.total) {
+        const pct = Math.round(s.progress.current / s.progress.total * 100);
+        bar = `<div class="mini-bar"><div class="mini-fill" style="width:${pct}%"></div></div>
+               <div class="mini-count">${s.progress.current} / ${s.progress.total}</div>`;
+      } else {
+        bar = `<div class="mini-bar"><div class="mini-fill indeterminate"></div></div>`;
+      }
+    } else if (s.state === 'done') {
+      bar = `<div class="mini-bar"><div class="mini-fill" style="width:100%"></div></div>`;
+    }
+
+    li.innerHTML = `
+      <span class="badge">${s.num}</span>
+      <div class="step-main"><span>${s.name}</span>${bar}</div>
+      <span class="state">${spinner}${STATE_LABEL[s.state] || s.state}</span>`;
+    stepList.appendChild(li);
+  }
+
+  // 전체 진행률
+  const doneCount = steps.filter(s => s.state === 'done').length;
+  const running = steps.find(s => s.state === 'running');
+  let frac = doneCount;
+  if (running) {
+    frac += (running.progress && running.progress.total)
+      ? running.progress.current / running.progress.total
+      : 0.3;
+  }
+  const pct = st.status === 'done' ? 100 : Math.min(99, Math.round(frac / steps.length * 100));
+  overallFill.style.width = pct + '%';
+  overallFill.style.background = st.status === 'failed' ? 'var(--fail)' : 'var(--primary)';
+  overallLabel.textContent = st.status === 'failed'
+    ? `실패 (${pct}%)`
+    : `${doneCount} / ${steps.length} 단계 완료 · ${pct}%`;
+}
+
+function renderDownloads(jobId, outputs) {
+  downloadList.innerHTML = '';
+  for (const o of outputs) {
+    const a = document.createElement('a');
+    a.href = `/api/jobs/${jobId}/files/${o.file}`;
+    a.textContent = `⬇ ${o.label}`;
+    downloadList.appendChild(a);
+  }
+  resultCard.classList.toggle('hidden', outputs.length === 0);
+}
+
+function esc(s) {
+  const div = document.createElement('div');
+  div.textContent = s == null ? '' : String(s);
+  return div.innerHTML;
+}
+
+async function renderScenes(jobId) {
+  try {
+    const res = await fetch(`/api/jobs/${jobId}/files/metadata.json`);
+    if (!res.ok) return;
+    const meta = await res.json();
+    sceneRows.innerHTML = '';
+    for (const sc of meta.scenes || []) {
+      const a = sc.analysis || {};
+      const keywords = (a.keywords || []).map(k => `<span>${esc(k)}</span>`).join('');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><img src="/api/jobs/${jobId}/${esc(sc.keyframe)}" alt="장면 ${sc.index}" loading="lazy"></td>
+        <td><strong>#${sc.index}</strong><div class="time">${esc(sc.start)}<br>~ ${esc(sc.end)}</div></td>
+        <td>
+          ${a.error ? `<span style="color:var(--fail)">${esc(a.error)}</span>` : `
+            <div><strong>${esc(a.summary)}</strong></div>
+            <div style="color:var(--muted); margin-top:4px">${esc(a.visual_description)}</div>
+            <div style="margin-top:4px">분위기: ${esc(a.mood)}</div>
+            <div class="keywords">${keywords}</div>`}
+        </td>`;
+      sceneRows.appendChild(tr);
+    }
+    sceneCard.classList.toggle('hidden', !(meta.scenes || []).length);
+    setupEditor(jobId, meta.scenes || []);
+  } catch (e) { /* 미리보기는 실패해도 다운로드에는 영향 없음 */ }
+}
+
+// ===== 자막 교정 전/후 비교 =====
+function parseSrtJs(text) {
+  return text.trim().split(/\r?\n\s*\r?\n/).map(block => {
+    const lines = block.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) return null;
+    return { time: lines[1], text: lines.slice(2).join(' ') };
+  }).filter(Boolean);
+}
+
+function wordDiff(a, b) {
+  const A = a.split(/\s+/), B = b.split(/\s+/);
+  const m = A.length, n = B.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = m - 1; i >= 0; i--)
+    for (let j = n - 1; j >= 0; j--)
+      dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  let i = 0, j = 0;
+  const aOut = [], bOut = [];
+  while (i < m && j < n) {
+    if (A[i] === B[j]) { aOut.push(esc(A[i])); bOut.push(esc(B[j])); i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) { aOut.push(`<del>${esc(A[i])}</del>`); i++; }
+    else { bOut.push(`<ins>${esc(B[j])}</ins>`); j++; }
+  }
+  while (i < m) aOut.push(`<del>${esc(A[i++])}</del>`);
+  while (j < n) bOut.push(`<ins>${esc(B[j++])}</ins>`);
+  return { a: aOut.join(' '), b: bOut.join(' ') };
+}
+
+async function renderDiff(jobId) {
+  try {
+    const [origRes, corrRes] = await Promise.all([
+      fetch(`/api/jobs/${jobId}/files/original.srt`),
+      fetch(`/api/jobs/${jobId}/files/corrected.srt`),
+    ]);
+    if (!origRes.ok || !corrRes.ok) return;
+    const orig = parseSrtJs(await origRes.text());
+    const corr = parseSrtJs(await corrRes.text());
+
+    diffData = orig.map((o, k) => {
+      const c = corr[k] || { text: '' };
+      const changed = o.text !== c.text;
+      const d = changed ? wordDiff(o.text, c.text) : { a: esc(o.text), b: esc(c.text) };
+      return { idx: k + 1, time: o.time, changed, beforeHtml: d.a, afterHtml: d.b };
+    });
+
+    const changedCount = diffData.filter(d => d.changed).length;
+    diffSummary.innerHTML =
+      `전체 자막 <b>${diffData.length}개</b> 중 <b>${changedCount}개</b> 교정됨 · 타임코드는 변경되지 않습니다`;
+    diffOnlyChanged.checked = changedCount > 0;
+    renderDiffRows();
+    diffCard.classList.remove('hidden');
+  } catch (e) { /* 비교 표시는 실패해도 다른 기능에 영향 없음 */ }
+}
+
+function renderDiffRows() {
+  const onlyChanged = diffOnlyChanged.checked;
+  diffRows.innerHTML = '';
+  for (const d of diffData) {
+    if (onlyChanged && !d.changed) continue;
+    const [t1, t2] = d.time.split('-->').map(s => s.trim());
+    const tr = document.createElement('tr');
+    tr.className = d.changed ? 'changed' : '';
+    tr.innerHTML = `
+      <td>${d.idx}</td>
+      <td class="time">${esc(t1)}<br>→ ${esc(t2 || '')}</td>
+      <td>${d.beforeHtml}</td>
+      <td>${d.afterHtml}</td>`;
+    diffRows.appendChild(tr);
+  }
+  if (!diffRows.children.length) {
+    diffRows.innerHTML = '<tr><td colspan="4" style="color:var(--muted)">교정된 자막이 없습니다. (원본이 이미 정확합니다)</td></tr>';
+  }
+}
+
+diffOnlyChanged.addEventListener('change', renderDiffRows);
+
+function fmtSec(sec) {
+  const m = Math.floor(sec / 60), s = (sec % 60).toFixed(1);
+  return `${m}:${String(s).padStart(4, '0')}`;
+}
+
+function setupEditor(jobId, scenes) {
+  if (!scenes.length) return;
+  editJobId = jobId;
+  editScenes = scenes.map(sc => ({
+    index: sc.index, start_sec: sc.start_sec, end_sec: sc.end_sec,
+    keyframe: sc.keyframe, summary: (sc.analysis || {}).summary || '', keep: true,
+  }));
+  player.src = `/api/jobs/${jobId}/source`;
+  editErrorBox.classList.add('hidden');
+  editDownload.innerHTML = '';
+  renderEditList();
+  editCard.classList.remove('hidden');
+}
+
+function renderEditList() {
+  editList.innerHTML = '';
+  for (const sc of editScenes) {
+    const li = document.createElement('li');
+    li.className = sc.keep ? '' : 'removed';
+    li.innerHTML = `
+      <input type="checkbox" ${sc.keep ? 'checked' : ''} title="남길 장면 체크">
+      <img src="/api/jobs/${editJobId}/${esc(sc.keyframe)}" alt="장면 ${sc.index}" loading="lazy">
+      <div class="scene-info">
+        <div class="scene-title">장면 #${sc.index} <span style="color:var(--muted); font-weight:400">${fmtSec(sc.start_sec)} ~ ${fmtSec(sc.end_sec)}</span></div>
+        <div class="scene-sub">${esc(sc.summary)}</div>
+      </div>`;
+    li.querySelector('input').addEventListener('click', e => {
+      e.stopPropagation();
+      sc.keep = e.target.checked;
+      renderEditList();
+    });
+    li.addEventListener('click', () => {
+      player.currentTime = sc.start_sec;
+      player.play();
+    });
+    editList.appendChild(li);
+  }
+  const kept = editScenes.filter(s => s.keep);
+  const total = kept.reduce((acc, s) => acc + (s.end_sec - s.start_sec), 0);
+  editSummary.innerHTML = `남길 장면 <b>${kept.length}개</b> / 전체 ${editScenes.length}개 · 편집본 길이 약 <b>${fmtSec(total)}</b>`;
+  exportBtn.disabled = kept.length === 0;
+}
+
+exportBtn.addEventListener('click', async () => {
+  const ranges = editScenes.filter(s => s.keep).map(s => [s.start_sec, s.end_sec]);
+  exportBtn.disabled = true;
+  exportBtn.textContent = '편집 중...';
+  editErrorBox.classList.add('hidden');
+  editDownload.innerHTML = '';
+  try {
+    const res = await fetch(`/api/jobs/${editJobId}/edit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ranges }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || '편집 요청 실패');
+    pollEdit();
+  } catch (err) {
+    showEditError(err.message);
+  }
+});
+
+function showEditError(msg) {
+  editErrorBox.textContent = '오류: ' + msg;
+  editErrorBox.classList.remove('hidden');
+  exportBtn.disabled = false;
+  exportBtn.textContent = '선택한 장면만 남기고 내보내기';
+}
+
+function pollEdit() {
+  clearInterval(editPollTimer);
+  const tick = async () => {
+    try {
+      const res = await fetch(`/api/jobs/${editJobId}/edit`);
+      if (!res.ok) return;
+      const st = await res.json();
+      if (st.status === 'done') {
+        clearInterval(editPollTimer);
+        exportBtn.disabled = false;
+        exportBtn.textContent = '선택한 장면만 남기고 내보내기';
+        const a = document.createElement('a');
+        a.href = `/api/jobs/${editJobId}/files/edited.mp4`;
+        a.textContent = '⬇ ✂ 컷 편집본 다운로드 (MP4)';
+        editDownload.innerHTML = '';
+        editDownload.appendChild(a);
+      } else if (st.status === 'failed') {
+        clearInterval(editPollTimer);
+        showEditError(st.error || '알 수 없는 오류');
+      }
+    } catch (e) { /* 다음 폴링에서 복구 */ }
+  };
+  tick();
+  editPollTimer = setInterval(tick, 2000);
+}
+
+function poll(jobId) {
+  clearInterval(pollTimer);
+  const tick = async () => {
+    try {
+      const res = await fetch(`/api/jobs/${jobId}`);
+      if (!res.ok) return;
+      const st = await res.json();
+      renderSteps(st);
+      // 사전 컷이 끝나면 플레이어를 트리밍된 영상으로 갱신 (기존 구간은 타임라인이 달라져 초기화)
+      if (st.trim_state === 'done' && !trimReloaded) {
+        trimReloaded = true;
+        trimRanges = [];
+        pendingStart = null; pendingEnd = null;
+        markStart.textContent = '--'; markEnd.textContent = '--';
+        renderRangeList();
+        trimPlayer.src = `/api/jobs/${jobId}/source?v=${Date.now()}`;
+      }
+      if (st.status === 'done' || st.status === 'failed') {
+        clearInterval(pollTimer);
+        if (st.status === 'failed') showError(st.error || '알 수 없는 오류');
+        else setProgressCollapsed(true);  // 완료 시 자동으로 접기 (화살표로 다시 열기)
+        renderDownloads(jobId, st.outputs || []);
+        if ((st.outputs || []).some(o => o.file === 'metadata.json')) renderScenes(jobId);
+        if ((st.outputs || []).some(o => o.file === 'corrected.srt')) renderDiff(jobId);
+        resetButton();
+      }
+    } catch (e) { /* 일시적 네트워크 오류는 다음 폴링에서 복구 */ }
+  };
+  tick();
+  pollTimer = setInterval(tick, 2000);
+}
+</script>
+</body>
+</html>
